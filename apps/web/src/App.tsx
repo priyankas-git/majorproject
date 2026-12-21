@@ -742,6 +742,7 @@ function App() {
       <Route path="/" element={<HomePage />} />
 
       {/* AUTHENTICATION */}
+      <Route path="/login" element={<LoginPage />} />
       <Route path="/login/:role" element={<LoginPage />} />
       <Route path="/adminlogin" element={<AdminLoginPage />} />
       <Route path="/register" element={<RegisterPage />} />

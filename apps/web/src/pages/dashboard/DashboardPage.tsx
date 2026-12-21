@@ -54,7 +54,7 @@ export default function DashboardPage({
 
   function handleLogout() {
     logout();
-    navigate("/");
+    navigate("/login");
   }
 
   function loadWeather() {

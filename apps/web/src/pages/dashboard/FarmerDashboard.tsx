@@ -91,7 +91,7 @@ export default function FarmerDashboard() {
       <nav className="fd-nav">
         {([[t("dashboard"), "/farmer/dashboard", Sprout], [t("insurance"), "/farmer/insurance", ShieldCheck], [t("mandi"), "/farmer/mandi", ChartNoAxesCombined], [t("schemes"), "/farmer/schemes", FileText], [t("profile"), "/farmer/profile", UserRound]] as const).map(([label, path, Icon]) => <Link key={path} to={path} className={path.endsWith("dashboard") ? "active" : ""}><Icon size={19} />{label}</Link>)}
       </nav>
-      <button className="fd-logout" onClick={() => { logout(); navigate("/"); }}><span>↗</span>{t("logout")}</button>
+      <button className="fd-logout" onClick={() => { logout(); navigate("/login"); }}><span>↗</span>{t("logout")}</button>
     </aside>
     <main className="fd-main">
       <header className="fd-header">

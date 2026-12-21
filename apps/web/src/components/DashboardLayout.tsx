@@ -42,7 +42,7 @@ export default function DashboardLayout({
 
   function handleLogout() {
     logout();
-    navigate("/");
+    navigate("/login");
   }
 
   const navItems = isFarmer

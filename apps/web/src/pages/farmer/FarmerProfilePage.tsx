@@ -1,8 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import DashboardLayout from "../../components/DashboardLayout";
 import { useAuth } from "../../context/useAuth";
-import { apiRequest } from "../../services/api";
-import { API_BASE_URL } from "../../services/api";
+import { apiRequest, authenticatedFetch, API_BASE_URL } from "../../services/api";
 import { useLanguage } from "../../i18n";
 
 type Profile = { id: number; father_or_guardian_name: string | null; village: string | null; taluk: string | null; district: string | null; state: string; postal_code: string | null; total_land_acres: number | string | null };
@@ -55,7 +54,7 @@ export default function FarmerProfilePage() {
   async function downloadDocument(landId: number, doc: LandDocument) {
     if (!token) return;
     try {
-      const response = await fetch(`${API_BASE_URL}/api/v1/farmer/lands/${landId}/documents/${doc.id}/download`, { headers: { Authorization: `Bearer ${token}` } });
+      const response = await authenticatedFetch(`${API_BASE_URL}/api/v1/farmer/lands/${landId}/documents/${doc.id}/download`, { headers: { Authorization: `Bearer ${token}` } });
       if (!response.ok) throw new Error(t("documentDownloadError"));
       const file = await response.blob();
       const url = URL.createObjectURL(file);

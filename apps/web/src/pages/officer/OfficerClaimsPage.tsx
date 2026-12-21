@@ -6,7 +6,7 @@ import {
   type FormEvent,
 } from "react";
 
-import { apiRequest, API_BASE_URL } from "../../services/api";
+import { apiRequest, authenticatedFetch, API_BASE_URL } from "../../services/api";
 import { useAuth } from "../../context/useAuth";
 import DashboardLayout from "../../components/DashboardLayout";
 import "./OfficerClaims.css";
@@ -615,7 +615,7 @@ const [farmerDetailsLoading, setFarmerDetailsLoading] =
     setNotice("");
 
     try {
-      const response = await fetch(
+      const response = await authenticatedFetch(
         `${API_BASE_URL}/api/v1/insurance/officer/claims/${selectedClaim.id}/documents/${document.id}/download`,
         {
           headers: {

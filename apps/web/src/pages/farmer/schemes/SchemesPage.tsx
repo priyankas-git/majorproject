@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import DashboardLayout from "../../../components/DashboardLayout";
 import { useAuth } from "../../../context/useAuth";
-import { API_BASE_URL } from "../../../services/api";
+import { API_BASE_URL, authenticatedFetch } from "../../../services/api";
 import { useLanguage } from "../../../i18n";
 import "./Schemes.css";
 
@@ -168,7 +168,7 @@ export default function SchemesPage() {
 
     if (!token) return;
 
-    fetch(`${apiBase}/api/v1/schemes/recommended`, {
+    authenticatedFetch(`${apiBase}/api/v1/schemes/recommended`, {
       headers: { Authorization: `Bearer ${token}` },
     })
       .then((res) => (res.ok ? res.json() : null))

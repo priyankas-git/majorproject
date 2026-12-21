@@ -8,6 +8,7 @@ export type User = {
   preferred_language: string;
   is_active: boolean;
   is_verified: boolean;
+  role?: UserRole;
 };
 
 export type UserRole = "farmer" | "officer" | "admin";

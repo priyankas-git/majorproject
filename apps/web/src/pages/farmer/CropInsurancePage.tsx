@@ -23,6 +23,7 @@ import {
   Video,
   X,
 } from "lucide-react";
+import { authenticatedFetch } from "../../services/api";
 import DashboardLayout from "../../components/DashboardLayout";
 import { Link } from "react-router-dom";
 import { useLanguage } from "../../i18n";
@@ -104,7 +105,7 @@ async function loadClaimEvidence(
   geoTag?: string
 ): Promise<GeoPhotoItem[]> {
   const headers = { Authorization: `Bearer ${token}` };
-  const documentsResponse = await fetch(
+  const documentsResponse = await authenticatedFetch(
     `${API_BASE}/api/v1/insurance/claims/${claimId}/documents`,
     { headers }
   );
@@ -125,7 +126,7 @@ async function loadClaimEvidence(
         throw new Error("A field evidence document is missing its ID.");
       }
 
-      const response = await fetch(
+      const response = await authenticatedFetch(
         `${API_BASE}/api/v1/insurance/claims/${claimId}/documents/${document.id}/download`,
         { headers }
       );
@@ -438,16 +439,16 @@ export default function CropInsurancePage() {
     const headers = { Authorization: `Bearer ${token}` };
 
     Promise.allSettled([
-      fetch(`${API_BASE}/api/v1/insurance/claims`, { headers }).then((r) =>
+      authenticatedFetch(`${API_BASE}/api/v1/insurance/claims`, { headers }).then((r) =>
         r.ok ? r.json() : null
       ),
-      fetch(`${API_BASE}/api/v1/farmer/profile`, { headers }).then((r) =>
+      authenticatedFetch(`${API_BASE}/api/v1/farmer/profile`, { headers }).then((r) =>
         r.ok ? r.json() : null
       ),
-      fetch(`${API_BASE}/api/v1/farmer/lands`, { headers }).then((r) =>
+      authenticatedFetch(`${API_BASE}/api/v1/farmer/lands`, { headers }).then((r) =>
         r.ok ? r.json() : null
       ),
-      fetch(`${API_BASE}/api/v1/farmer/crops`, { headers }).then((r) =>
+      authenticatedFetch(`${API_BASE}/api/v1/farmer/crops`, { headers }).then((r) =>
         r.ok ? r.json() : null
       ),
     ])
@@ -838,7 +839,7 @@ export default function CropInsurancePage() {
 
     try {
       if (token) {
-        const res = await fetch(`${API_BASE}/api/v1/insurance/claims`, {
+        const res = await authenticatedFetch(`${API_BASE}/api/v1/insurance/claims`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -878,7 +879,7 @@ export default function CropInsurancePage() {
               formData.append("upload_location_source", "device_gps");
               formData.append("upload_location_consent", "true");
             }
-            const uploadResponse = await fetch(
+            const uploadResponse = await authenticatedFetch(
               `${API_BASE}/api/v1/insurance/claims/${claimId}/documents`,
               {
                 method: "POST",

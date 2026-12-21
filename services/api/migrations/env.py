@@ -5,7 +5,6 @@ from pathlib import Path
 
 from alembic import context
 from sqlalchemy import pool
-from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import create_async_engine
 
 # Alembic is documented to run from the repository root, while the API
@@ -15,6 +14,7 @@ if str(API_ROOT) not in sys.path:
     sys.path.insert(0, str(API_ROOT))
 
 from app.core.config import settings
+from app.database.postgres import configure_windows_event_loop_policy, prepare_database_url
 from app.database.base import Base
 
 # Import all models so they are registered with Base.metadata.
@@ -44,7 +44,7 @@ if config.config_file_name is not None:
 target_metadata = Base.metadata
 
 def run_migrations_offline():
-    url = make_url(settings.database_url)
+    url, _ = prepare_database_url(settings.database_url)
 
     context.configure(
         url=url.render_as_string(hide_password=False),
@@ -68,20 +68,12 @@ def do_run_migrations(connection):
         context.run_migrations()
 
 async def run_async_migrations():
-    url = make_url(settings.database_url)
-
-    if url.drivername == "postgresql":
-        url = url.set(drivername="postgresql+asyncpg")
-
-    query = dict(url.query)
-    query.pop("sslmode", None)
-    query.pop("channel_binding", None)
-    url = url.set(query=query)
+    url, connect_args = prepare_database_url(settings.database_url)
 
     connectable = create_async_engine(
         url,
         poolclass=pool.NullPool,
-        connect_args={"ssl": "require"},
+        connect_args=connect_args,
     )
 
     try:
@@ -91,6 +83,7 @@ async def run_async_migrations():
         await connectable.dispose()
 
 def run_migrations_online():
+    configure_windows_event_loop_policy(settings.database_url)
     asyncio.run(run_async_migrations())
 
 if context.is_offline_mode():

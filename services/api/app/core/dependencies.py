@@ -45,7 +45,10 @@ async def get_current_user(
     user = result.scalar_one_or_none()
 
     if user is None or not user.is_active:
-        raise credentials_exception
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="This account is inactive or unavailable.",
+        )
 
     return user
 

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Check, RefreshCw, ShieldCheck } from "lucide-react";
 import DashboardLayout from "../../../components/DashboardLayout";
 import { useAuth } from "../../../context/useAuth";
-import { API_BASE_URL, apiRequest } from "../../../services/api";
+import { API_BASE_URL, apiRequest, authenticatedFetch } from "../../../services/api";
 import "./FarmerVerificationPage.css";
 
 type Farmer = {
@@ -62,7 +62,7 @@ export default function FarmerVerificationPage() {
   async function downloadDocument(farmer: Farmer, document: Farmer["lands"][number]["documents"][number]) {
     if (!token) return;
     try {
-      const response = await fetch(`${API_BASE_URL}/api/v1/farmer/officer/verification/${farmer.id}/documents/${document.id}/download`, { headers: { Authorization: `Bearer ${token}` } });
+      const response = await authenticatedFetch(`${API_BASE_URL}/api/v1/farmer/officer/verification/${farmer.id}/documents/${document.id}/download`, { headers: { Authorization: `Bearer ${token}` } });
       if (!response.ok) throw new Error("Could not download this document.");
       const blob = await response.blob();
       const url = URL.createObjectURL(blob);

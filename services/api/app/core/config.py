@@ -16,10 +16,11 @@ class Settings(BaseSettings):
     app_env: str = "development"
 
     database_url: str = ""
+    db_driver: Literal["auto", "asyncpg", "psycopg"] = "auto"
 
     jwt_secret_key: str
     jwt_algorithm: str = "HS256"
-    access_token_expire_minutes: int = 30
+    access_token_expire_minutes: int = 10080
     cors_allowed_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
 
     smtp_host: str = ""

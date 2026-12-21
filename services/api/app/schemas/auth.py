@@ -71,6 +71,10 @@ class UserResponse(BaseModel):
     is_verified: bool
 
 
+class CurrentUserResponse(UserResponse):
+    role: Literal["farmer", "officer", "admin"]
+
+
 class AuthResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"

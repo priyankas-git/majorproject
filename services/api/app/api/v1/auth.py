@@ -35,6 +35,7 @@ from app.schemas.auth import (
     UserResponse,
     LanguagePreferenceRequest,
     FarmerSMSOTPStartResponse,
+    CurrentUserResponse,
 )
 from app.services.auth_service import (
     AuthenticationError,
@@ -433,12 +434,17 @@ async def reset_farmer_password(payload: PasswordResetRequest, db: AsyncSession 
 
 @router.get(
     "/me",
-    response_model=UserResponse,
+    response_model=CurrentUserResponse,
 )
 async def get_my_profile(
     current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
 ):
-    return current_user
+    role_result = await db.execute(select(Role).where(Role.id == current_user.role_id))
+    role = role_result.scalar_one_or_none()
+    if role is None or role.name not in {"farmer", "officer", "admin"}:
+        raise HTTPException(status_code=403, detail="This account role is unavailable.")
+    return {**UserResponse.model_validate(current_user).model_dump(), "role": role.name}
 
 
 @router.patch("/me/language", response_model=UserResponse)
