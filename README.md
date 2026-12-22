@@ -64,7 +64,7 @@ KIG/
 
 Install **Python 3.12**, **Node.js 18+** with **npm**, and have a **Neon PostgreSQL** database URL ready. Use **Google Chrome** or **Microsoft Edge** for Web Speech API voice support.
 
-Create `services/api/.env` (this file is excluded from Git):
+Create `.env` in the repository root (this file is excluded from Git):
 
 ```env
 DATABASE_URL=postgresql://user:password@your-neon-host.neon.tech/kig_db?sslmode=require
@@ -152,7 +152,7 @@ npm run dev
 #### SMS OTP Setup
 
 - **Console mode** (`SMS_PROVIDER=console`): Read the six-digit OTP in the Uvicorn terminal output, for example `FARMER LOGIN SMS OTP phone=... otp=XXXXXX`.
-- **Fast2SMS mode** (`SMS_PROVIDER=fast2sms`, `FAST2SMS_ROUTE=q`): Complete at least a ₹100 base wallet recharge in Fast2SMS, then enable **API Access** and **Quick API Access** under **UTILITY → API Key**. For local testing, turn off API Security's IP whitelist; use appropriate IP restrictions in deployed environments. Add `FAST2SMS_API_KEY` to `services/api/.env` and restart Uvicorn.
+- **Fast2SMS mode** (`SMS_PROVIDER=fast2sms`, `FAST2SMS_ROUTE=q`): Complete at least a ₹100 base wallet recharge in Fast2SMS, then enable **API Access** and **Quick API Access** under **UTILITY → API Key**. For local testing, turn off API Security's IP whitelist; use appropriate IP restrictions in deployed environments. Add `FAST2SMS_API_KEY` to the repository-root `.env` and restart Uvicorn.
 
 #### Farmer Login and Dashboard
 
@@ -197,5 +197,5 @@ Officer and Admin accounts use password-only login. The two-step SMS OTP flow ap
 | An Application Control policy has blocked this file | Windows blocks `.exe` shims inside `.venv\Scripts` (such as `uvicorn.exe` or `alembic.exe`). | Invoke tools as Python modules, for example `.\.venv\Scripts\python.exe -m uvicorn ...`. |
 | `relation "land_documents" does not exist` | SQLAlchemy models have not yet been initialized in Neon PostgreSQL. | Run the `Base.metadata.create_all` command in Section 2. |
 | `401 Unauthorized` after code edits | Uvicorn `--reload` restarted or the JWT expired. | Log in again through the UI to issue a fresh JWT. |
-| OTP SMS not received | `SMS_PROVIDER` is still `console`, Quick API Access is off, or Uvicorn was not restarted after editing `.env`. | Set `SMS_PROVIDER=fast2sms` in `services/api/.env`, confirm Fast2SMS Quick API Access, and restart Uvicorn. |
+| OTP SMS not received | Quick API Access is off, the Fast2SMS API key/account is rejected, or Uvicorn was not restarted after editing `.env`. | Set `SMS_PROVIDER=fast2sms` and `FAST2SMS_API_KEY` in the repository-root `.env`, confirm Fast2SMS Quick API Access and wallet balance, then restart Uvicorn. |
 | Voice input button not responding | Microphone permission is blocked or the browser is unsupported. | Open `http://localhost:5173` in Chrome or Edge and allow microphone access. |

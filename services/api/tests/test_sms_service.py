@@ -29,6 +29,7 @@ class SMSServiceTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_fast2sms_posts_configured_message(self):
         response = MagicMock()
+        response.is_success = True
         response.json.return_value = {"return": True}
         client = AsyncMock()
         client.__aenter__.return_value = client
@@ -52,6 +53,7 @@ class SMSServiceTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_fast2sms_rejection_is_reported(self):
         response = MagicMock()
+        response.is_success = True
         response.json.return_value = {"return": False, "message": "Rejected"}
         client = AsyncMock()
         client.__aenter__.return_value = client
@@ -61,6 +63,21 @@ class SMSServiceTests(unittest.IsolatedAsyncioTestCase):
             "app.services.sms_service.settings.fast2sms_api_key", "test-key"
         ), patch("app.services.sms_service.httpx.AsyncClient", return_value=client):
             with self.assertRaises(SMSDeliveryError):
+                await send_login_otp("9876543210", "012345")
+
+    async def test_fast2sms_http_error_reports_provider_reason(self):
+        response = MagicMock()
+        response.is_success = False
+        response.status_code = 401
+        response.json.return_value = {"return": False, "message": "Invalid authorization key"}
+        client = AsyncMock()
+        client.__aenter__.return_value = client
+        client.__aexit__.return_value = False
+        client.post.return_value = response
+        with patch("app.services.sms_service.settings.sms_provider", "fast2sms"), patch(
+            "app.services.sms_service.settings.fast2sms_api_key", "test-key"
+        ), patch("app.services.sms_service.httpx.AsyncClient", return_value=client):
+            with self.assertRaisesRegex(SMSDeliveryError, "Invalid authorization key"):
                 await send_login_otp("9876543210", "012345")
 
 

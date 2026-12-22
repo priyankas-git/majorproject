@@ -49,10 +49,19 @@ async def send_login_otp(phone_number: str, otp: str) -> None:
     try:
         async with httpx.AsyncClient(timeout=20) as client:
             response = await client.post(FAST2SMS_URL, headers=headers, json=payload)
-            response.raise_for_status()
-            result = response.json()
-    except (httpx.HTTPError, ValueError) as exc:
+    except httpx.HTTPError as exc:
         raise SMSDeliveryError("The SMS provider could not send the login code.") from exc
+    try:
+        result = response.json()
+    except ValueError as exc:
+        if not response.is_success:
+            raise SMSDeliveryError(
+                f"Fast2SMS returned HTTP {response.status_code} without a readable error."
+            ) from exc
+        raise SMSDeliveryError("Fast2SMS returned an invalid response.") from exc
+    if not response.is_success:
+        detail = result.get("message") if isinstance(result, dict) else None
+        raise SMSDeliveryError(str(detail or f"Fast2SMS returned HTTP {response.status_code}."))
     if not isinstance(result, dict) or result.get("return") is not True:
         detail = result.get("message") if isinstance(result, dict) else None
         raise SMSDeliveryError(str(detail or "The SMS provider rejected the login code."))
